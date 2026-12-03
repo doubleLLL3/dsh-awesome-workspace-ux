@@ -1,1 +1,1 @@
-![Workspace groups tinted per workspace, with pinned workspaces grouped above the list](preview.svg)
+![The DSH sidebar with a pinned shelf above the workspace groups, each group tinted with its own colour and pinned from its row, and the current workspace shown in the composer tool row.](preview.svg)
