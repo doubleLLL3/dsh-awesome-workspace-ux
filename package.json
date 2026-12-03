@@ -1,8 +1,8 @@
 {
   "name": "dsh-awesome-workspace-ux",
-  "version": "1.6.0",
+  "version": "1.6.1",
   "private": false,
-  "description": "Makes workspaces first-class in DeepSeek Harness: recent-activity group ordering, a pinned shelf, per-workspace colours with remote marks, and the current workspace's name beside the composer — one bundle, three switches.",
+  "description": "Makes the DeepSeek Harness sidebar and composer work like a project list: workspaces ordered by recent activity, a pinned shelf above the list, per-workspace colours with a left edge bar and remote marks, workspace pins, and the current workspace beside the composer — one bundle, six switches.",
   "repository": {
     "type": "git",
     "url": "git+ssh://git@github.com/doubleLLL3/dsh-awesome-workspace-ux.git"

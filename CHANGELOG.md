@@ -4,6 +4,13 @@ All notable changes to this plugin are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.6.1]
+
+### Fixed
+
+- The npm description still said "three switches" from the first release; it now
+  lists all six and says which part of the UI it touches.
+
 ## [1.6.0]
 
 ### Changed
