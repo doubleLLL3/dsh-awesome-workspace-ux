@@ -1,4 +1,4 @@
-// Harness for /Users/double/.dsh/plugins/dsh-sidebar-identity/client.js
+// Harness for client.js, the bundle assembled by build.mjs
 // Loads the client half the way the browser does (__ModuleLoader__.load) and
 // exercises the pure stylesheet builder. No renderer, DOM or network involved.
 import { readFileSync } from 'node:fs'
@@ -47,7 +47,7 @@ const excludes = (name, haystack, needle) => {
 }
 
 const PALETTE = api.palette
-const mirror = { dir: '/Users/double/.dsh/remote-workspaces/devbox-22', host: 'devbox', port: 22, username: 'double', remotePath: '/home/double/proj' }
+const mirror = { dir: '/home/dev/.dsh/remote-workspaces/devbox-22', host: 'devbox', port: 22, username: 'double', remotePath: '/home/double/proj' }
 
 // ── pathKey ──────────────────────────────────────────────────────────────────
 check('posix key drops the trailing slash', api.pathKey('/a/b/'), { windows: false, key: '/a/b' })
@@ -57,19 +57,19 @@ check('windows key folds case and separators', api.pathKey('C:\\Work\\Proj\\'), 
 check('empty value', api.pathKey(''), { windows: false, key: '' })
 
 // ── mirrorForCwd ─────────────────────────────────────────────────────────────
-check('cwd inside the mirror matches', api.mirrorForCwd('/Users/double/.dsh/remote-workspaces/devbox-22/proj', [mirror]), mirror)
-check('the mirror root itself matches', api.mirrorForCwd('/Users/double/.dsh/remote-workspaces/devbox-22/', [mirror]), mirror)
-check('a sibling prefix does not match', api.mirrorForCwd('/Users/double/.dsh/remote-workspaces/devbox-22b/proj', [mirror]), null)
-check('a local path does not match', api.mirrorForCwd('/Users/double/Documents/proj', [mirror]), null)
+check('cwd inside the mirror matches', api.mirrorForCwd('/home/dev/.dsh/remote-workspaces/devbox-22/proj', [mirror]), mirror)
+check('the mirror root itself matches', api.mirrorForCwd('/home/dev/.dsh/remote-workspaces/devbox-22/', [mirror]), mirror)
+check('a sibling prefix does not match', api.mirrorForCwd('/home/dev/.dsh/remote-workspaces/devbox-22b/proj', [mirror]), null)
+check('a local path does not match', api.mirrorForCwd('/home/dev/Documents/proj', [mirror]), null)
 check('deepest mirror wins', api.mirrorForCwd('/m/inner/x', [
   { dir: '/m', host: 'a', port: 22 },
   { dir: '/m/inner', host: 'b', port: 2222 },
 ])?.host, 'b')
 
 // ── remoteSegment: the path-only fallback when /dsh-remote/bindings fails ────
-check('segment from a posix mirror path', api.remoteSegment('/Users/double/.dsh/remote-workspaces/devbox-22/proj'), 'devbox-22')
+check('segment from a posix mirror path', api.remoteSegment('/home/dev/.dsh/remote-workspaces/devbox-22/proj'), 'devbox-22')
 check('segment from a windows mirror path', api.remoteSegment('C:\\Users\\d\\.dsh\\remote-workspaces\\box-2222\\proj'), 'box-2222')
-check('no segment for a local path', api.remoteSegment('/Users/double/Documents/proj'), '')
+check('no segment for a local path', api.remoteSegment('/home/dev/Documents/proj'), '')
 check('no segment for an empty path', api.remoteSegment(''), '')
 check('no segment when remote-workspaces is only a file name', api.remoteSegment('/a/remote-workspaces.md'), '')
 
@@ -107,8 +107,8 @@ check('no base, no opaque colour', api.opaqueTint('#4a7fd4', undefined, 0.12), '
 check('garbage colour, no opaque colour', api.opaqueTint('nope', [1, 2, 3], 0.12), '')
 
 // ── buildCss: whole-group wash, remote badge, no per-row fills ──────────────
-const local = { workspaceId: 'ws-a', path: '/Users/double/Documents/deepseek-harness/default-workspace', sessionIds: ['s1', 's2'] }
-const remote = { workspaceId: 'ws-r', path: '/Users/double/.dsh/remote-workspaces/devbox-22/proj', sessionIds: ['s3'] }
+const local = { workspaceId: 'ws-a', path: '/home/dev/Documents/deepseek-harness/default-workspace', sessionIds: ['s1', 's2'] }
+const remote = { workspaceId: 'ws-r', path: '/home/dev/.dsh/remote-workspaces/devbox-22/proj', sessionIds: ['s3'] }
 const built = api.buildCss({
   workspaces: [local, remote],
   mirrors: [mirror],

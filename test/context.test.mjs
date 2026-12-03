@@ -1,4 +1,4 @@
-// Harness for /Users/double/.dsh/plugins/dsh-composer-context/client.js
+// Harness for client.js, the bundle assembled by build.mjs
 // Loads the client half the way the browser does (__ModuleLoader__.load) and
 // checks the pure chip-selection logic. React and a live Cordis context are not
 // involved: `apply()` is never called here.
@@ -57,7 +57,7 @@ const check = (name, actual, expected) => {
 
 const workspace = {
   workspaceId: 'ws-a',
-  path: '/Users/double/Documents/deepseek-harness/default-workspace',
+  path: '/home/dev/Documents/deepseek-harness/default-workspace',
   title: 'default-workspace',
   sessionIds: ['s1', 's2'],
   updatedAt: '2026-12-02T05:00:00.000Z',
@@ -96,9 +96,9 @@ check('cwd basename fallback', api.pick(
 // 5. The workspace record wins over the raw cwd for the label.
 check('workspace title wins', api.pick(
   { byId: { s1: { id: 's1', cwd: workspace.path, blank: false, updatedAt: 1 } }, projectionsBySession: {} },
-  { items: [{ ...workspace, title: '我的工作区', path: '/Users/double/Documents/deepseek-harness/default-workspace/' }] },
+  { items: [{ ...workspace, title: '我的工作区', path: '/home/dev/Documents/deepseek-harness/default-workspace/' }] },
   's1',
-), { title: '我的工作区', path: '/Users/double/Documents/deepseek-harness/default-workspace/' })
+), { title: '我的工作区', path: '/home/dev/Documents/deepseek-harness/default-workspace/' })
 
 // 6. A blank title falls back to the path segment.
 check('empty workspace title falls back', api.pick(
@@ -128,8 +128,8 @@ const setNavigator = (value) => Object.defineProperty(globalThis, 'navigator', {
 const setDocument = (value) => Object.defineProperty(globalThis, 'document', { value, configurable: true, writable: true })
 
 setNavigator({ clipboard: { writeText: (text) => { globalThis.__copied = text; return Promise.resolve() } } })
-check('copyText reports success', await api.copyText('/Users/double/proj'), true)
-check('copyText hands over the exact path', globalThis.__copied, '/Users/double/proj')
+check('copyText reports success', await api.copyText('/home/dev/proj'), true)
+check('copyText hands over the exact path', globalThis.__copied, '/home/dev/proj')
 check('an empty path is never copied', await api.copyText(''), false)
 
 setNavigator({ clipboard: { writeText: () => Promise.reject(new Error('denied')) } })

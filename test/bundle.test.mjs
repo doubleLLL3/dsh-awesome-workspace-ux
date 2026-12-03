@@ -1,4 +1,4 @@
-// Harness for the assembled /Users/double/.dsh/plugins/dsh-awesome-workspace-ux/client.js
+// Harness for client.js, the bundle assembled by build.mjs
 //
 // Loads the bundle the way the browser does (__ModuleLoader__.load), checks it
 // carries all three features and their published test surfaces, and exercises

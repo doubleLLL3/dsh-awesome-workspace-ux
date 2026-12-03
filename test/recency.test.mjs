@@ -1,4 +1,4 @@
-// Harness for /Users/double/.dsh/plugins/dsh-awesome-workspace-ux/client.js
+// Harness for client.js, the bundle assembled by build.mjs
 // Loads the client half the way the browser does (__ModuleLoader__.load), applies
 // it to a fake context, then checks the reordering behaviour.
 import { readFileSync } from 'node:fs'
