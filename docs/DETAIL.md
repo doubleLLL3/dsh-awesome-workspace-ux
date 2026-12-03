@@ -1,1 +1,1 @@
-![The DSH sidebar with a pinned shelf above the workspace groups, each group tinted with its own colour and pinned from its row, and the current workspace shown in the composer tool row.](preview.svg)
+![Left: the DSH sidebar with a pinned shelf above the workspace groups, each group tinted with its own colour and a pin at the end of its row. Right: the plugin's Workspace extras settings page with its six switches, all on.](preview.svg)
