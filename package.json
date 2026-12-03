@@ -35,7 +35,8 @@
     "test",
     "build.mjs",
     "template.client.js",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    "assets"
   ],
   "keywords": [
     "dsh-plugin",
