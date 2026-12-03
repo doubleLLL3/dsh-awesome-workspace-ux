@@ -1,0 +1,24 @@
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node build.mjs
+      - name: The committed bundle must match the sources
+        run: git diff --exit-code -- client.js
+      - run: npm test
+      - name: The tarball must be self-contained
+        run: |
+          npm pack --pack-destination /tmp
+          mkdir -p /tmp/unpacked && tar -xzf /tmp/dsh-awesome-workspace-ux-*.tgz -C /tmp/unpacked
+          cd /tmp/unpacked/package && node build.mjs && npm test

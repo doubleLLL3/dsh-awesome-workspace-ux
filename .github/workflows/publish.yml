@@ -12,12 +12,21 @@ jobs:
       id-token: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           registry-url: https://registry.npmjs.org
       - run: node build.mjs
       - run: npm test
-      - run: npm publish --access public --provenance
+      - name: Publish to npm
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          if [ -z "$NODE_AUTH_TOKEN" ]; then
+            echo "NPM_TOKEN is not set on this repository; skipping publish."
+            echo "Add it under Settings → Secrets → Actions, then re-run this job."
+            exit 0
+          fi
+          npm publish --access public --provenance
