@@ -197,9 +197,16 @@ window.__ModuleLoader__.load({
         // row loses its alignment.
         const left = 'var(--dsh-workspace-indent, 0px)'
         if (wash) {
+          // A slimmer radius than the window's own 16px: a sidebar block that
+          // rounds as hard as the app frame reads like a card, not a group.
+          // The 3px vertical inset is what separates two groups that sit next to
+          // each other — the list has no gap of its own, so adjacent washes
+          // would otherwise look like one continuous field.
+          const edge = opaqueTint(color, base, 0.55) || hexToRgba(color, 0.55)
           rules.push(
             `${group}{background-color:${fill};` +
-            `clip-path:inset(0 0 0 ${left} round var(--dsh-windows-content-radius, 16px))}`,
+            `box-shadow:inset 2px 0 0 0 ${edge};` +
+            `clip-path:inset(3px 0 3px ${left} round var(--dsh-workspace-wash-radius, 10px))}`,
           )
         }
         if (isRemote && marks) {

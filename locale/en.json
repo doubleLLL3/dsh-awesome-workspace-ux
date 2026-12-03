@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Workspace UX",
-    "description": "Makes workspaces first-class in the sidebar. Workspace groups sort by recent activity; any workspace can be pinned from its row's pin icon or its right-click menu, and pinned workspaces collect in a 置顶区/Pinned section above the workspace list that you can drag to reorder. Each workspace also gets its own tinted background, remote workspaces are marked, and the current workspace's name sits next to the composer. Turn the parts on or off in Settings > Workspace extras, and use the Refresh button there if a switch seems not to apply. It works by adapting undocumented parts of the shipped UI, so it needs DSH 0.2.2-rc.5 or compatible and may need an update after a DSH release.",
+    "description": "Too many projects to remember which conversations are still going? Sorts workspace groups by recent activity, tints each group, collects pinned conversations into one shelf, pins whole workspaces, and names the current workspace beside the composer. Six switches, each can be turned off.",
     "detail": "docs/DETAIL.md"
   }
 }
