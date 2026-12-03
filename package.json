@@ -1,0 +1,65 @@
+{
+  "name": "dsh-awesome-workspace-ux",
+  "version": "1.5.5",
+  "private": false,
+  "description": "Makes workspaces first-class in DeepSeek Harness: recent-activity group ordering, a pinned shelf, per-workspace colours with remote marks, and the current workspace's name beside the composer — one bundle, three switches.",
+  "repository": {
+    "type": "git",
+    "url": "git+ssh://git@github.com/doubleLLL3/dsh-awesome-workspace-ux.git"
+  },
+  "homepage": "https://github.com/doubleLLL3/dsh-awesome-workspace-ux#readme",
+  "bugs": {
+    "url": "https://github.com/doubleLLL3/dsh-awesome-workspace-ux/issues"
+  },
+  "author": "doubleLLL3",
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "LICENSE",
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "README.md",
+    "locale/*.json",
+    "docs",
+    "icon.svg",
+    "src",
+    "test",
+    "build.mjs",
+    "template.client.js",
+    "CHANGELOG.md"
+  ],
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "workspace",
+    "sidebar",
+    "pin",
+    "theme"
+  ],
+  "license": "MIT",
+  "engines": {
+    "dsh": ">=0.2.2-rc.5"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node test/bundle.test.mjs && node test/recency.test.mjs && node test/identity.test.mjs && node test/context.test.mjs"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true
+    }
+  }
+}
