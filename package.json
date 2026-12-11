@@ -1,6 +1,6 @@
 {
   "name": "dsh-awesome-workspace-ux",
-  "version": "1.6.6",
+  "version": "1.6.7",
   "private": false,
   "description": "Makes the DeepSeek Harness sidebar and composer work like a project list: workspaces ordered by recent activity, a pinned shelf above the list, per-workspace colours with a left edge bar and remote marks, workspace pins, and the current workspace beside the composer — one bundle, six switches.",
   "repository": {

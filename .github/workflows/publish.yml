@@ -29,4 +29,7 @@ jobs:
             echo "Add it under Settings → Secrets → Actions, then re-run this job."
             exit 0
           fi
-          npm publish --access public --provenance
+          # Provenance rides on Sigstore's transparency log; when that log has
+          # an incident the publish fails after the tarball is built, so fall
+          # back to a plain publish rather than leaving the release stuck.
+          npm publish --access public --provenance || npm publish --access public
