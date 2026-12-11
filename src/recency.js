@@ -1345,7 +1345,13 @@ window.__ModuleLoader__.load({
             'aria-label': fold,
             title: fold,
             'data-collapsed': collapsed ? 'true' : 'false',
-            onClick: toggleCollapsed,
+            onClick: (event) => {
+              toggleCollapsed()
+              // A mouse press leaves the head focused, which paints the focus
+              // ring over a control nobody is keyboard-driving. Keyboards never
+              // reach this path, so dropping focus here is safe.
+              if (event.detail > 0) event.currentTarget.blur()
+            },
             onKeyDown: (event) => {
               if (event.key !== 'Enter' && event.key !== ' ') return
               event.preventDefault()
@@ -1414,6 +1420,29 @@ window.__ModuleLoader__.load({
           if (label === null) return
           const pad = Math.round(label.getBoundingClientRect().left - container.getBoundingClientRect().left)
           if (pad >= 0) container.style.setProperty('--dsh-pinned-head-pad', `${pad}px`)
+
+          // The chevron sits on the same column as the 「工作区」 header's
+          // actions: measure the last one (add workspace) and nudge the chevron
+          // over. The margin accumulates from its previous value, so a repeat
+          // measurement reads zero and nothing oscillates.
+          const list = document.querySelector('[data-sidebar-list-area]')
+          const header = list?.previousElementSibling ?? null
+          const buttons = header === null ? [] : header.querySelectorAll('button')
+          const anchor = buttons.length === 0 ? null : buttons[buttons.length - 1]
+          const chevron = container.querySelector('.dsh-pinned-chevron')
+          if (anchor !== null && chevron !== null) {
+            const chevronBox = chevron.getBoundingClientRect()
+            const anchorBox = anchor.getBoundingClientRect()
+            const delta = chevronBox.left + chevronBox.width / 2 - (anchorBox.left + anchorBox.width / 2)
+            if (Math.abs(delta) >= 1) {
+              const previous = Number(container.dataset.chevronMargin || '0')
+              // The head's own right padding sits outside the chevron, so
+              // the correction is usually negative: pull it back over that pad.
+              const next = Math.round(previous + delta)
+              container.dataset.chevronMargin = String(next)
+              chevron.style.marginRight = `${next}px`
+            }
+          }
         } catch {
           // Alignment is cosmetic: keep the CSS default when measuring fails.
         }

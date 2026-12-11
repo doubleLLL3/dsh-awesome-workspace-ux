@@ -5,7 +5,7 @@
 
 Workspace-first improvements for the DeepSeek Harness sidebar and composer. One client bundle, six switches, all on by default.
 
-![Left: the DSH sidebar with a pinned shelf above the workspace groups, each group tinted with its own colour and a pin at the end of its row. Right: the plugin's Workspace extras settings page with its six switches, all on.](docs/preview.svg)
+![Left: the DSH sidebar with the pinned shelf folded away by its header row, each workspace group tinted with its own colour and a pin at the end of its row. Right: the plugin's Workspace extras settings page with its six switches, all on.](docs/preview.svg)
 
 ## Why this exists
 
