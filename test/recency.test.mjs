@@ -549,3 +549,28 @@ console.log('OK — pinned rows reveal their session in the workspace tree')
 }
 
 console.log('OK — the shelf folds after five rows')
+
+// 33) the whole shelf folds away on its header row; a chevron reports the state.
+{
+  const labels = pure.pickShelfLabels()
+  if (labels.collapseShelf !== '收起置顶区') throw new Error('the fold needs a Chinese collapse label')
+  if (labels.expandShelf !== '展开置顶区') throw new Error('the fold needs a Chinese expand label')
+  if (pure.readShelfCollapsed() !== false) {
+    throw new Error('the shelf must start open when nothing is stored')
+  }
+  if (pure.SHELF_COLLAPSED_KEY !== 'dsh-awesome-workspace-ux.shelf-collapsed') {
+    throw new Error('the fold must persist under its own key')
+  }
+  const css = pure.sectionCss()
+  for (const needle of ['.dsh-pinned-chevron{', '[data-collapsed="true"]']) {
+    if (!css.includes(needle)) throw new Error(`the fold affordance is unstyled: ${needle}`)
+  }
+  if (!source.includes('writeShelfCollapsed(next)')) {
+    throw new Error('toggling the head must persist the fold')
+  }
+  if (!source.includes("role: 'button'")) {
+    throw new Error('the header row must be reachable as a button')
+  }
+}
+
+console.log('OK — the shelf folds away on its header row')

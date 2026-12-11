@@ -276,8 +276,45 @@ window.__ModuleLoader__.load({
 
     function pickShelfLabels() {
       return usesChinese()
-        ? { expand: '展开', collapse: '收起', more: (n) => `展开 +${n}` }
-        : { expand: 'Show all', collapse: 'Show less', more: (n) => `Show +${n}` }
+        ? {
+            expand: '展开',
+            collapse: '收起',
+            more: (n) => `展开 +${n}`,
+            expandShelf: '展开置顶区',
+            collapseShelf: '收起置顶区',
+          }
+        : {
+            expand: 'Show all',
+            collapse: 'Show less',
+            more: (n) => `Show +${n}`,
+            expandShelf: 'Expand pinned',
+            collapseShelf: 'Collapse pinned',
+          }
+    }
+
+    /**
+     * Whether the shelf is folded away, remembered across reloads: a shelf that
+     * unfolds itself on every start would be worse than one that never folds.
+     * The default is open, so nothing changes for people who never touch it.
+     */
+    const SHELF_COLLAPSED_KEY = 'dsh-awesome-workspace-ux.shelf-collapsed'
+
+    function readShelfCollapsed() {
+      try {
+        if (typeof localStorage === 'undefined') return false
+        return localStorage.getItem(SHELF_COLLAPSED_KEY) === '1'
+      } catch {
+        return false
+      }
+    }
+
+    function writeShelfCollapsed(collapsed) {
+      try {
+        if (typeof localStorage === 'undefined') return
+        localStorage.setItem(SHELF_COLLAPSED_KEY, collapsed ? '1' : '0')
+      } catch {
+        // Remembering the fold is a nicety; the section still folds this run.
+      }
     }
 
     /**
@@ -435,6 +472,19 @@ window.__ModuleLoader__.load({
           `color:var(--dsw-alias-label-tertiary);letter-spacing:.02em}`,
         `[${SECTION_ATTR}] .dsh-pinned-title{flex:1 1 auto;min-width:0;overflow:hidden;` +
           `text-overflow:ellipsis;white-space:nowrap}`,
+        `[${SECTION_ATTR}] .dsh-pinned-head{cursor:pointer;outline:none;` +
+          `border-radius:var(--dsw-radius-xs, 4px)}`,
+        `[${SECTION_ATTR}] .dsh-pinned-head:hover{color:var(--dsw-alias-label-secondary)}`,
+        `[${SECTION_ATTR}] .dsh-pinned-head:focus-visible{` +
+          `background:var(--dsw-alias-interactive-bg-hover)}`,
+        // The chevron reports the fold: down when the rows show, turned to the
+        // right when they are put away.
+        `[${SECTION_ATTR}] .dsh-pinned-chevron{flex:none;display:inline-flex;` +
+          `align-items:center;justify-content:center;width:14px;height:14px;` +
+          `color:currentColor;transition:transform .16s ease}`,
+        `[${SECTION_ATTR}] .dsh-pinned-chevron svg{display:block}`,
+        `[${SECTION_ATTR}] .dsh-pinned-head[data-collapsed="true"] .dsh-pinned-chevron{` +
+          `transform:rotate(-90deg)}`,
         `[${SECTION_ATTR}] .dsh-pinned-more{flex:none;height:20px;margin-inline-start:auto;` +
           `padding:0 6px;border:none;outline:none;background:0 0;cursor:pointer;` +
           `border-radius:var(--dsw-radius-xs, 4px);font-size:11px;font-weight:600;` +
@@ -463,6 +513,9 @@ window.__ModuleLoader__.load({
         // flush above the label so the section reads as its own block.
         `[${SECTION_ATTR}] .dsh-pinned-divider{height:1px;margin:2px 9px;` +
           `background:var(--dsw-alias-border-subtle, rgba(0, 0, 0, 0.08))}`,
+        // Folded, the head already sits under the separator above it; a second
+        // rule below an empty block would just double the line.
+        `[${SECTION_ATTR}] .dsh-pinned-block-folded > .dsh-pinned-divider:last-child{display:none}`,
         // Dragging a row: the source fades so the drop line reads as the only
         // place the row can land, the same affordance a dragged session gives.
         `[data-dsh-drag-source]{opacity:.55;transition:opacity .12s}`,
@@ -1034,7 +1087,7 @@ window.__ModuleLoader__.load({
      * not a workspace, and nothing about it participates in grouping or sorting.
      */
     function mountSection(ctx) {
-      if (typeof document === 'undefined' || typeof document.body === 'undefined') return
+      if (typeof document === 'undefined' || typeof document.body === 'undefined') { diag('mount:nodoc'); return }
       let react
       let reactDomClient
       let primitives = null
@@ -1264,17 +1317,43 @@ window.__ModuleLoader__.load({
         const current = react.useSyncExternalStore(subscribe, signature, signature)
         const rows = react.useMemo(() => readPinnedRows(), [current])
         const [expanded, setExpanded] = react.useState(false)
+        const [collapsed, setCollapsed] = react.useState(() => readShelfCollapsed())
         if (rows.length === 0) return null
         // The workspace list below is its own scroll area, so the shelf has to
-        // stay short: five rows, the rest folded behind one toggle.
+        // stay short: five rows, the rest folded behind one toggle — and the
+        // whole block folds away when it would crowd that list.
         const collapsible = rows.length > SHELF_LIMIT
-        const visible = collapsible && !expanded ? rows.slice(0, SHELF_LIMIT) : rows
+        const visible = collapsed
+          ? []
+          : collapsible && !expanded
+            ? rows.slice(0, SHELF_LIMIT)
+            : rows
         const labels = pickShelfLabels()
+        const fold = collapsed ? labels.expandShelf : labels.collapseShelf
+        const toggleCollapsed = () => {
+          const next = !collapsed
+          setCollapsed(next)
+          writeShelfCollapsed(next)
+        }
         const head = react.createElement(
           'div',
-          { className: 'dsh-pinned-head' },
+          {
+            className: 'dsh-pinned-head',
+            role: 'button',
+            tabIndex: 0,
+            'aria-expanded': collapsed ? 'false' : 'true',
+            'aria-label': fold,
+            title: fold,
+            'data-collapsed': collapsed ? 'true' : 'false',
+            onClick: toggleCollapsed,
+            onKeyDown: (event) => {
+              if (event.key !== 'Enter' && event.key !== ' ') return
+              event.preventDefault()
+              toggleCollapsed()
+            },
+          },
           react.createElement('span', { className: 'dsh-pinned-title' }, sectionLabel()),
-          collapsible
+          collapsible && !collapsed
             ? react.createElement(
                 'button',
                 {
@@ -1282,15 +1361,37 @@ window.__ModuleLoader__.load({
                   className: 'dsh-pinned-more',
                   'aria-expanded': expanded ? 'true' : 'false',
                   title: expanded ? labels.collapse : labels.expand,
-                  onClick: () => setExpanded(!expanded),
+                  onClick: (event) => {
+                    // The head folds the whole block; the count only opens rows.
+                    event.stopPropagation()
+                    setExpanded(!expanded)
+                  },
                 },
                 expanded ? labels.collapse : labels.more(rows.length - SHELF_LIMIT),
               )
             : null,
+          react.createElement(
+            'span',
+            { className: 'dsh-pinned-chevron', 'aria-hidden': 'true' },
+            react.createElement(
+              'svg',
+              {
+                viewBox: '0 0 16 16',
+                width: 12,
+                height: 12,
+                fill: 'none',
+                stroke: 'currentColor',
+                strokeWidth: 1.4,
+                strokeLinecap: 'round',
+                strokeLinejoin: 'round',
+              },
+              react.createElement('path', { d: 'M4 6.5l4 4 4-4' }),
+            ),
+          ),
         )
         return react.createElement(
           'div',
-          { className: 'dsh-pinned-block' },
+          { className: collapsed ? 'dsh-pinned-block dsh-pinned-block-folded' : 'dsh-pinned-block' },
           react.createElement('div', { className: 'dsh-pinned-divider', 'aria-hidden': 'true' }),
           head,
           visible.map((row) => react.createElement(PinnedRow, { key: row.id, row })),
@@ -1515,11 +1616,38 @@ window.__ModuleLoader__.load({
       const pins = options?.pins !== false
       const recency = options?.recency !== false
       const shelf = options?.shelf !== false
-      if (!pins && !recency && !shelf) return
+      let disposeSection = () => {}
+      let disposed = false
+
+      // The section is a plain DOM mount and shares nothing with the model
+      // patch below, so it happens first and in its own try: a patch that
+      // bails out (or throws on a release that changed shape) must never take
+      // the pinned block down with it.
+      if (!pins && !recency && !shelf) return () => {}
+      if (shelf) {
+        try {
+          installSectionStyle()
+          disposeSection = mountSection(ctx) ?? (() => {})
+        } catch (error) {
+          console.warn('[dsh-awesome-workspace-ux] pinned section unavailable:', error)
+        }
+      }
+
+      // Everything past here patches the workspace model; the early exits only
+      // need to undo what was already mounted.
+      const mountOnly = () => () => {
+        if (disposed) return
+        disposed = true
+        try {
+          disposeSection()
+        } catch {
+          // Nothing else to unwind.
+        }
+      }
       const model = ctx.get('workspaces')?.list
-      if (model === undefined || model === null) return
-      if (typeof model.getSnapshot !== 'function') return
-      if (model.__sidebarRecencyInstalled === true) return
+      if (model === undefined || model === null) return mountOnly()
+      if (typeof model.getSnapshot !== 'function') return mountOnly()
+      if (model.__sidebarRecencyInstalled === true) return mountOnly()
 
       // The view the sort needs is a reloading change, so it happens before any
       // patching: the next load re-enters here with the flag already consumed.
@@ -1662,18 +1790,18 @@ window.__ModuleLoader__.load({
         dropLineBackground,
         SHELF_LIMIT,
         pickShelfLabels,
+        readShelfCollapsed,
+        writeShelfCollapsed,
+        SHELF_COLLAPSED_KEY,
         groupSignature,
       }
-      let disposeSection = () => {}
       let disposeMenu = () => {}
       let disposeClick = () => {}
       let disposeWorkspaceDrag = () => {}
       let disposeShelfDrag = () => {}
       let disposePinHot = () => {}
       if (shelf) {
-        installSectionStyle()
         disposeShelfDrag = installShelfDragReorder(reorderPinnedSession) ?? (() => {})
-        disposeSection = mountSection(ctx) ?? (() => {})
       }
       if (pins) {
         installPinnedRowStyle(readPinnedWorkspaces())
@@ -1687,10 +1815,14 @@ window.__ModuleLoader__.load({
         + ` recency=${recency} pins=${pins} shelf=${shelf}`,
       )
 
-      let disposed = false
       return () => {
         if (disposed) return
         disposed = true
+        try {
+          disposeSection()
+        } catch {
+          // Keep tearing down the rest.
+        }
         try {
           disposeMenu()
         } catch {

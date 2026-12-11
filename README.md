@@ -30,7 +30,7 @@ So the first switch here sorts the **workspace groups** themselves by their late
 | **按最近活动排序工作区** / ordering | Workspace *groups* follow recent activity (the shipped sidebar only sorts sessions inside a group). |
 | **工作区配色** / colors | One wash per workspace so a group reads as a block — slimmer corners than the app frame, a coloured left edge, and a small vertical gap so neighbouring groups never merge. |
 | **远程工作区标记** / marks | A wireless badge on the folder icon of every remote workspace. |
-| **置顶区** / shelf | The pinned *conversations* collected into a 「置顶区」 block above the workspace list. Five rows, then 展开 +N; drag to reorder; click to open the conversation **and jump to it in its workspace**; hover for ✕. |
+| **置顶区** / shelf | The pinned *conversations* collected into a 「置顶区」 block above the workspace list. Five rows, then 展开 +N; click the head to fold the block away; drag to reorder; click to open the conversation **and jump to it in its workspace**; hover for ✕. |
 | **工作区置顶** / pins | Every workspace row shows a pin on hover; click it (or right-click → 置顶工作区) to pin. Pinned ones float to the top and drag into any order, even in the host's manual mode. |
 | **输入框下方显示工作区** / composer | The current workspace's name in the composer tool row, right of the permission selector. Click to copy its path, hover for the full name. |
 
